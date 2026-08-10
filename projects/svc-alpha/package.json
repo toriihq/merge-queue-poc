@@ -1,0 +1,8 @@
+{
+  "name": "@projects/svc-alpha",
+  "version": "0.0.0",
+  "dependencies": {
+    "@packages/lib-one": "0.0.0",
+    "@packages/lib-two": "0.0.0"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "@projects/svc-charlie",
+  "version": "0.0.0",
+  "dependencies": {
+    "@packages/lib-three": "0.0.0"
+  }
+}

@@ -1,0 +1,7 @@
+executor: node_default
+resource_class: small
+working_directory: ~/circleci-build
+steps:
+  - checkout
+  - run: echo "global_init — stands in for install + workspace persist"
+  - run: sleep 5

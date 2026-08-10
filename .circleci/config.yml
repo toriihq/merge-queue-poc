@@ -1,0 +1,34 @@
+version: 2.1
+
+# dynamic configuration — must also be enabled in CircleCI project settings
+setup: true
+
+orbs:
+  continuation: circleci/continuation@1.0.0
+
+executors:
+  node_default:
+    docker:
+      - image: cimg/node:22.11
+
+jobs:
+  trigger-changed-packages:
+    executor: node_default
+    resource_class: small
+    steps:
+      - checkout
+      - run:
+          name: Install
+          command: npm install --no-audit --no-fund
+      - run:
+          name: Generate continue-config
+          command: node .circleci/scripts/create-dynamic-config.js
+      - store_artifacts:
+          path: .circleci/continue-config.yml
+      - continuation/continue:
+          configuration_path: .circleci/continue-config.yml
+
+workflows:
+  trigger-changed-packages:
+    jobs:
+      - trigger-changed-packages

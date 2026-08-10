@@ -1,0 +1,76 @@
+jobs:
+  unit-tests:
+    executor: node_default
+    resource_class: small
+    working_directory: ~/circleci-build
+    steps:
+      - checkout
+      - run:
+          name: Unit tests (svc-bravo)
+          command: |
+            if [ -f "projects/svc-bravo/FAIL" ]; then
+              echo "FAIL marker present — failing deliberately"
+              exit 1
+            fi
+            echo "unit tests ok"
+      - run: sleep 15
+
+  integration-tests:
+    executor: node_default
+    resource_class: small
+    working_directory: ~/circleci-build
+    steps:
+      - checkout
+      - run: echo "integration tests (svc-bravo)"
+      - run: sleep 25
+
+  lint-combined:
+    executor: node_default
+    resource_class: small
+    working_directory: ~/circleci-build
+    steps:
+      - checkout
+      - run: echo "lint + types (svc-bravo)"
+      - run: sleep 5
+
+  all-tests-success:
+    executor: node_default
+    resource_class: small
+    steps:
+      - run: echo "All tests success (svc-bravo)"
+
+  package:
+    executor: node_default
+    resource_class: small
+    working_directory: ~/circleci-build
+    steps:
+      - checkout
+      - run: echo "packaging svc-bravo — this is the artifact the deploy should reuse"
+      - run: sleep 10
+
+  deploy:
+    executor: node_default
+    resource_class: small
+    steps:
+      - run: echo "deploying svc-bravo"
+      - run: sleep 10
+
+workflows:
+  build-and-deploy-svc-bravo:
+    jobs:
+      - unit-tests
+      - integration-tests
+      - lint-combined
+      - all-tests-success:
+          requires:
+            - unit-tests
+            - integration-tests
+            - lint-combined
+      - package
+      - deploy:
+          requires:
+            - all-tests-success
+            - package
+          filters:
+            branches:
+              only: master

@@ -1,0 +1,7 @@
+{
+  "name": "@projects/svc-bravo",
+  "version": "0.0.0",
+  "dependencies": {
+    "@packages/lib-two": "0.0.0"
+  }
+}
