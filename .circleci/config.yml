@@ -23,6 +23,11 @@ jobs:
       - run:
           name: Generate continue-config
           command: node .circleci/scripts/create-dynamic-config.js
+          environment:
+            # Previous head of the branch. On master this is the only way to see
+            # a multi-commit push (a merge-queue batch fast-forwards N at once).
+            # Documented as intermittently empty — the generator fails safe.
+            BASE_REVISION: << pipeline.git.base_revision >>
       - store_artifacts:
           path: .circleci/continue-config.yml
       - continuation/continue:
