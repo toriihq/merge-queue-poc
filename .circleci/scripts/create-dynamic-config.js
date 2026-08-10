@@ -77,15 +77,18 @@ allPackages.forEach((p) => {
   }
 })
 
-// BUG-4 (Q4): a merge-queue branch is 'gh-readonly-queue/master/...', so this
-// is false there. Absent packaging-relevant changes, every *_package job then
-// gets filtered to master-only and no artifact is produced on the queue branch.
-const isOnMaster = process.env.CIRCLE_BRANCH === 'master'
+// FIX-4 (was BUG-4): packaging feeds deploys. Deploys run from master, and
+// under a merge queue the queue branch *is* the tree that becomes master —
+// so it has to package too, or there is no artifact at the SHA that lands.
+// Named for the decision it drives rather than for the branch, since a queue
+// branch is not master.
+const branch = process.env.CIRCLE_BRANCH || ''
+const producesDeployableArtifacts = branch === 'master' || branch.startsWith('gh-readonly-queue/')
 
 const PACKAGING_FILE_PATTERNS = [/(^|\/)package\.json$/, /^package-lock\.json$/, /(^|\/)\.circleci\//]
 const hasPackagingChanges = changedFilesList.some((f) => PACKAGING_FILE_PATTERNS.some((re) => re.test(f)))
 
-if (!isOnMaster && !hasPackagingChanges) {
+if (!producesDeployableArtifacts && !hasPackagingChanges) {
   workflows['build-and-deploy'].jobs = workflows['build-and-deploy'].jobs.map((job) => {
     if (_.isString(job)) return job
     const jobName = Object.keys(job)[0]
