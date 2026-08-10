@@ -15,3 +15,5 @@ Contains no production code — synthetic projects with echo-only CI jobs.
 
 Any project containing a file named `FAIL` will fail its `unit-tests` job.
 Used to test queue ejection and requeue behaviour.
+
+<!-- poc -->
